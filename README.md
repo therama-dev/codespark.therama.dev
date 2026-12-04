@@ -1,111 +1,78 @@
-🛠️ Online JS & Python Code Runner
+# CodeSpark
 
-This project is a full-stack online code editor and compiler for JavaScript, TypeScript, and Python.
+CodeSpark is a web-based code editor and in-browser JavaScript playground built with Angular 19, Monaco Editor, Tailwind CSS, and Babel Standalone.
 
-It allows users to:
+## Features
 
-Write code in a web editor.
-Execute JavaScript and Python securely.
-View program Output and Console Logs separately.
-See live linting for JavaScript and TypeScript (Monaco Editor).
-✨ Tech Stack
+- **Monaco Editor Integration**: Syntax highlighting, IntelliSense/auto-suggestions, word wrap, folding, and error markers (`src/app/homepage/editor.component.ts`).
+- **In-Browser Code Execution**: Transpiles and executes JavaScript in the browser via `@babel/standalone` while capturing `console.log` output (`src/app/services/babel-transpiler.service.ts`).
+- **Dynamic Language List**: Loads supported languages from `https://api.therama.dev/functions/v1/get-table-rows` (`src/app/services/api.service.ts`).
+- **Dark / Light Theme**: Toggleable UI and Monaco Editor theme (`vs` / `vs-dark`) via `ThemeService`.
+- **Responsive Layout**: Sidebar language selector, split editor/output panels, and Tailwind CSS styling.
 
+## Tech Stack
 
-Layer	Technology
-Frontend	Angular 17 + Monaco Editor
-Backend	FastAPI (Python 3.11)
-Containerization	Docker
-Future	Supabase (for user code storage, authentication, etc.)
-🖼️ Application Layout
+- **Framework**: Angular 19 (`@angular/core` ^19.0.0) & TypeScript (~5.6.2)
+- **Editor**: Monaco Editor (`monaco-editor` ^0.52.2, `ngx-monaco-editor-v2`)
+- **Transpiler**: `@babel/standalone`
+- **Styling**: Tailwind CSS, SCSS, Font Awesome, `ngx-toastr`
+- **Testing**: Jest (`jest-preset-angular`)
+- **Build & Deployment**: Custom Webpack (`@angular-builders/custom-webpack`) deployed to AWS S3 + CloudFront via GitHub Actions
 
-Code Editor (Monaco)
-Run Button
-Language Selector (JS / Python)
-Output Area:
-Top half: Program Output
-Bottom half: Console Logs
-🏗️ Project Structure
+## Project Structure
 
-frontend/    --> Angular app
-  └── src/
-      └── app/
-          ├── components/
-          │    ├── code-editor/
-          │    ├── run-button/
-          │    ├── language-selector/
-          │    └── result/
-          └── services/
-              └── code-execution.service.ts
+```text
+├── .github/workflows/
+│   └── deploy-to-s3.yml              # CI/CD workflow to build and sync dist/ to S3 & CloudFront
+├── src/
+│   ├── app/
+│   │   ├── homepage/
+│   │   │   ├── editor.component.ts   # Monaco Editor wrapper & worker setup
+│   │   │   ├── homepage.component.*  # Main playground layout, sidebar, & Run action
+│   │   │   └── homepage.module.ts
+│   │   ├── models/
+│   │   │   └── languages.model.ts    # SupportedLanguages interface
+│   │   └── services/
+│   │       ├── api.service.ts        # Fetches language rows from API
+│   │       ├── babel-transpiler.service.ts # Babel transpile + eval execution
+│   │       ├── compilation.service.ts      # Mock multi-language compilation service
+│   │       ├── editor-state.service.ts     # RxJS editor & console state service
+│   │       └── theme.service.ts            # Dark/light mode state
+│   └── environments/                 # Environment API URL configuration
+├── angular.json
+├── jest.config.js
+├── tailwind.config.js
+└── webpack.config.js
+```
 
-backend/     --> FastAPI server (Python)
-  └── main.py
+## Local Development
 
-docker-compose.yml --> To run backend with Docker
-README.md
-⚡ Local Development Setup
+1. Install dependencies (the CI workflow uses `--legacy-peer-deps` for peer dependency compatibility):
 
-1. Clone the repo
-git clone https://github.com/yourusername/online-js-python-runner.git
-cd online-js-python-runner
-2. Start the Backend (Python FastAPI + Docker)
-cd backend
-docker build -t code-runner-backend .
-docker run -p 8000:8000 code-runner-backend
-or using docker-compose:
+   ```bash
+   npm install --legacy-peer-deps
+   ```
 
-docker-compose up --build
-The backend will start at:
+2. Start the development server:
 
-http://localhost:8000
-3. Start the Frontend (Angular)
-cd frontend
-npm install
-npm start
-The frontend will start at:
+   ```bash
+   npm start
+   ```
 
-http://localhost:4200
-🚀 Deployment
+   Open `http://localhost:4200/` in your browser.
 
-Backend Deployment Options
-Fly.io
-Render.com
-AWS EC2 (Docker)
-The backend must be exposed publicly so the Angular app can access /run-python API.
+3. Build for production:
 
-Frontend Deployment Options
-GitHub Pages
-Vercel
-AWS S3 + CloudFront
-Netlify
-🛡️ Security Considerations
+   ```bash
+   npm run build
+   ```
 
-Python code execution is sandboxed inside Docker with timeout (5s max).
-JavaScript code runs in-browser (user side only).
-Future improvements: memory limits, CPU limits, syscall restrictions (gVisor / Firecracker).
-📋 TODO / Roadmap
+4. Run unit tests:
 
- Split Output page horizontally
- Support JS + Python code execution
- Capture console logs separately
- Add TypeScript linting (live)
- Save user code to Supabase
- Add support for C++ and Java
- Deploy backend using Fly.io
- Add authentication (optional)
- Add code sharing (copy link feature)
-👨‍💻 Author
+   ```bash
+   npm test
+   ```
 
-GitHub: @ramaeon
-Twitter: @ramaeon
-📸 Preview Screenshot
+## License
 
-(Insert a nice screenshot of the split output view here!)
-
-License
-
-This project is licensed under the MIT License — feel free to use, modify, and share.
-
-✨ Final Note
-
-Built for developers, students, and creators.
-Run your code, learn new languages, and explore programming from your browser 🚀
+MIT
